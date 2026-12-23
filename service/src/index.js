@@ -29,8 +29,16 @@ app.use(
     credentials: true,
   }),
 );
+
 app.use(cookieParser());
 
+function errorHandler(error, request, response, next) {
+  console.error("Error: ", error.message);
+  return response.status(500).json({ error: true, message: error.message });
+}
+
 app.use("/api/v1", router);
+
+app.use(errorHandler);
 
 app.listen(PORT, () => console.log("app listen on port 3000"));
