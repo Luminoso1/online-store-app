@@ -17,7 +17,7 @@ export const createMany = async (req, res) => {
 
 export const createOne = async (req, res) => {
   const file = req.file;
-  const product = req.body.data;
+  const product = req.body;
 
   await saveOne(product, file);
 
@@ -42,7 +42,7 @@ export const getByCategoryAndName = async (req, res) => {
 };
 
 export const remove = async (req, res) => {
-  const { id } = req.params;
+  const id = Number(req.params.id);
 
   await removeOne(id);
 
@@ -51,7 +51,7 @@ export const remove = async (req, res) => {
 
 export const edit = async (req, res) => {
   const file = req.file;
-  const product = file ? JSON.parse(req.body.data) : req.body;
+  const product = req.body;
 
   await editOne(product, file);
 

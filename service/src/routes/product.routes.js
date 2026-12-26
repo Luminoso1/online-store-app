@@ -26,7 +26,7 @@ router.get("/all", getAll);
 
 router.get("/:categoryName/:productName", getByCategoryAndName);
 
-router.delete("/delete", authMiddleware, adminMiddleware, remove);
+router.delete("/delete/:id", authMiddleware, adminMiddleware, remove);
 
 router.put(
   "/edit",

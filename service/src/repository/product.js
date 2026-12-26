@@ -17,9 +17,17 @@ const repository = {
     return db.product.findMany({ ...filters });
   },
 
+  update: (props) => {
+    return db.product.update({ ...props });
+  },
+
+  delete: (filters) => {
+    return db.product.delete({ ...filters });
+  },
+
   count: () => {
-    return db.product.count()
-  }
+    return db.product.count();
+  },
 };
 
 export default repository;

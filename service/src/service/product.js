@@ -1,4 +1,6 @@
 import db from "../repository/product.js";
+import dbUnit from "../repository/unit.js";
+import dbCategory from "../repository/category.js";
 import { uploadToCloudinary } from "../utils/cloudinary.js";
 
 export const saveMany = async (data) => {
@@ -33,8 +35,10 @@ export const saveMany = async (data) => {
 };
 
 export const saveOne = async (product, file) => {
-  const unit = await db.findOne({ name: product.unit });
-  const category = await db.findOne({ name: product.category });
+  const unit = await dbUnit.findOne({ where: { name: product.unit } });
+  const category = await dbCategory.findOne({
+    where: { name: product.category },
+  });
 
   if (!unit || !category) {
     throw new Error(`Unit or Category not found for product ${product.name}`);
@@ -44,16 +48,14 @@ export const saveOne = async (product, file) => {
   const result = await uploadToCloudinary(file.buffer);
   const imageUrl = result.secure_url;
 
-  await db.product.create({
-    data: {
-      name: product.name,
-      price: product.price,
-      quantity: product.quantity,
-      comments: product.comments,
-      image: imageUrl,
-      unitId: unit.id,
-      categoryId: category.id,
-    },
+  await db.create({
+    name: product.name,
+    price: product.price,
+    quantity: product.quantity,
+    comments: product.comments,
+    image: imageUrl,
+    unitId: unit.id,
+    categoryId: category.id,
   });
 };
 
@@ -133,11 +135,14 @@ export const getByCategoryAndName = async (categoryName, productName) => {
   return formatedProduct;
 };
 
-export const removeOne = async () => {
-  const productDeleted = await db.delete({ where: { id: id } });
-
-  if (!productDeleted) {
-    throw new Error("product not found");
+export const removeOne = async (id) => {
+  try {
+    return await db.delete({ where: { id } });
+  } catch (error) {
+    if (error.code === "P2025") {
+      throw new Error("product not found");
+    }
+    throw error;
   }
 };
 
@@ -149,18 +154,22 @@ export const editOne = async (product, file) => {
     imageUrl = result.secure_url;
   }
 
-  const productDb = await db.update({
-    where: { id: product.id },
-    data: {
-      name: product.name,
-      quantity: product.quantity,
-      price: product.price,
-      image: imageUrl,
-      comments: product.comments,
-    },
-  });
-
-  if (!productDb) {
-    throw new Error("something went wrong");
+  try {
+    return await db.update({
+      where: { id: Number(product.id) },
+      data: {
+        name: product.name,
+        quantity: product.quantity,
+        price: product.price,
+        image: imageUrl,
+        comments: product.comments,
+      },
+    });
+  } catch (error) {
+    console.log(error);
+    if (error.code === "P2025") {
+      throw new Error("product not found");
+    }
+    throw error;
   }
 };
